@@ -1,7 +1,8 @@
+use std::borrow::Cow;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::thread;
 use std::time::Duration;
 
@@ -87,6 +88,33 @@ fn fingerprint(body: &[u8]) -> String {
     format!("\"{hash:016x}\"")
 }
 
+const VERSIONED: [&str; 3] = ["/kotisivu.js", "/tyyli.css", "/kotisivu.wasm"];
+
+fn version() -> &'static str {
+    static VERSION: OnceLock<String> = OnceLock::new();
+    VERSION.get_or_init(|| {
+        let mut all = Vec::new();
+        for file in FILES.iter().filter(|file| VERSIONED.contains(&file.path)) {
+            all.extend_from_slice(file.body);
+        }
+        fingerprint(&all)[1..13].to_string()
+    })
+}
+
+fn body(file: &File) -> Cow<'static, [u8]> {
+    if !file.kind.starts_with("text/html") {
+        return Cow::Borrowed(file.body);
+    }
+    let mut page = String::from_utf8_lossy(file.body).into_owned();
+    for path in VERSIONED {
+        page = page.replace(
+            &format!("\"{path}\""),
+            &format!("\"{path}?v={}\"", version()),
+        );
+    }
+    Cow::Owned(page.into_bytes())
+}
+
 fn plain(status: &str, kind: &str, extra: &str, body: &[u8], with_body: bool) -> Vec<u8> {
     let mut response = format!(
         "HTTP/1.1 {status}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n{SECURITY_HEADERS}{extra}\r\n",
@@ -103,7 +131,7 @@ fn respond(request: &[u8]) -> Vec<u8> {
     let text = String::from_utf8_lossy(request);
     let mut lines = text.split("\r\n");
     let mut first = lines.next().unwrap_or_default().split(' ');
-    let (Some(method), Some(target), Some(version)) = (first.next(), first.next(), first.next())
+    let (Some(method), Some(target), Some(protocol)) = (first.next(), first.next(), first.next())
     else {
         return plain(
             "400 Bad Request",
@@ -113,7 +141,7 @@ fn respond(request: &[u8]) -> Vec<u8> {
             true,
         );
     };
-    if !version.starts_with("HTTP/1.") || first.next().is_some() {
+    if !protocol.starts_with("HTTP/1.") || first.next().is_some() {
         return plain(
             "400 Bad Request",
             "text/plain; charset=utf-8",
@@ -133,6 +161,9 @@ fn respond(request: &[u8]) -> Vec<u8> {
         );
     }
     let path = target.split(['?', '#']).next().unwrap_or_default();
+    let pinned = target
+        .split_once('?')
+        .is_some_and(|(_, query)| query == format!("v={}", version()));
     let path = if path == "/index.html" { "/" } else { path };
     if path == "/vikkelyyskoe" {
         return plain(
@@ -152,8 +183,14 @@ fn respond(request: &[u8]) -> Vec<u8> {
             !head,
         );
     };
-    let tag = fingerprint(file.body);
-    let caching = format!("Cache-Control: no-cache\r\nETag: {tag}\r\n");
+    let body = body(file);
+    let tag = fingerprint(&body);
+    let lifetime = if pinned && VERSIONED.contains(&file.path) {
+        "public, max-age=31536000, immutable"
+    } else {
+        "no-cache"
+    };
+    let caching = format!("Cache-Control: {lifetime}\r\nETag: {tag}\r\n");
     let known = lines
         .filter_map(|line| line.split_once(':'))
         .filter(|(name, _)| name.eq_ignore_ascii_case("if-none-match"))
@@ -161,7 +198,7 @@ fn respond(request: &[u8]) -> Vec<u8> {
     if known {
         return plain("304 Not Modified", file.kind, &caching, &[], false);
     }
-    plain("200 OK", file.kind, &caching, file.body, !head)
+    plain("200 OK", file.kind, &caching, &body, !head)
 }
 
 fn read_request(stream: &mut TcpStream) -> Option<Vec<u8>> {
@@ -263,7 +300,16 @@ mod tests {
         assert!(answer("GET /terve HTTP/1.0\r\n\r\n").ends_with("\r\n\r\neheheh\n"));
         let game = answer("GET /vikkelyyskoe/ HTTP/1.1\r\n\r\n");
         assert!(game.starts_with("HTTP/1.1 200 OK\r\n"));
-        assert!(game.contains("src=\"/kotisivu.js\""));
+        let script = format!("/kotisivu.js?v={}", version());
+        assert_eq!(version().len(), 12);
+        assert!(game.contains(&format!("src=\"{script}\"")));
+        assert!(game.contains(&format!("href=\"/tyyli.css?v={}\"", version())));
+        assert!(game.contains(&format!("href=\"/kotisivu.wasm?v={}\"", version())));
+        let pinned = answer(&format!("GET {script} HTTP/1.1\r\n\r\n"));
+        assert!(pinned.contains("Cache-Control: public, max-age=31536000, immutable\r\n"));
+        let stale = answer("GET /kotisivu.js?v=vanha HTTP/1.1\r\n\r\n");
+        assert!(stale.contains("Cache-Control: no-cache\r\n"));
+        assert!(game.contains("Cache-Control: no-cache\r\n"));
         assert!(game.contains("og:image\" content=\"https://spedescript.256.fi/jako-peli.png\""));
         let home = answer("GET / HTTP/1.1\r\n\r\n");
         assert!(home.contains("og:image\" content=\"https://spedescript.256.fi/jako.png\""));

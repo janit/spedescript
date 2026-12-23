@@ -133,11 +133,19 @@ const piippaa = (taajuus, kesto) => {
   aani.stop(aanet.currentTime + kesto);
 };
 
+let varinaJonossa = 0;
+
 const varahda = (kertoja = 1) => {
   if (navigator.vibrate) {
     navigator.vibrate(kertoja > 1 ? [30, 60, 30, 60, 120] : 12);
     return;
   }
+  varinaJonossa = Math.max(varinaJonossa, kertoja);
+};
+
+const varahdaKytkimella = () => {
+  const kertoja = varinaJonossa;
+  varinaJonossa = 0;
   for (let kerta = 0; kerta < kertoja; kerta += 1) {
     const kytkin = document.createElement("input");
     kytkin.type = "checkbox";
@@ -289,6 +297,14 @@ const peliPaina = (numero) => {
   }
 };
 
+for (const nosto of ["touchend", "pointerup", "click"]) {
+  sivu.addEventListener(nosto, (tapahtuma) => {
+    if (varinaJonossa && tapahtuma.target.closest?.("[data-nappi]")) {
+      varahdaKytkimella();
+    }
+  });
+}
+
 sivu.addEventListener("pointerdown", (tapahtuma) => {
   const nappi = tapahtuma.target.closest("[data-nappi]");
   if (nappi) {
@@ -363,7 +379,9 @@ sivu.addEventListener("keydown", (tapahtuma) => {
 });
 
 try {
-  const { instance } = await WebAssembly.instantiateStreaming(fetch(new URL("./kotisivu.wasm", import.meta.url)), {});
+  const wasmOsoite = new URL("./kotisivu.wasm", import.meta.url);
+  wasmOsoite.search = new URL(import.meta.url).search;
+  const { instance } = await WebAssembly.instantiateStreaming(fetch(wasmOsoite), {});
   wasm = instance.exports;
   window.addEventListener("hashchange", nayta);
   nayta();

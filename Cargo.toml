@@ -1,0 +1,11 @@
+[package]
+name = "spedescript"
+version = "2.0.0"
+edition = "2021"
+description = "SpedeScript-tulkki. Vastuu siirtyy edelleen kääntäjälle."
+license-file = "LICENSE"
+repository = "https://github.com/janit/spedescript"
+
+[[bin]]
+name = "spede"
+path = "src/main.rs"

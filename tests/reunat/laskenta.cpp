@@ -1,0 +1,20 @@
+#include "spedescriptlib.hpp"
+suottaapi iso olla_vuan (9223372036854775807)
+suottaapi olla
+  tokasta (ynnee (ynnee (iso, 1), "\n"))
+  tokasta (ynnee (vahentee (-9223372036854775807, 2), "\n"))
+  tokasta (ynnee (kertoo (iso, iso), "\n"))
+  tokasta (ynnee (jakkaa (-7, 2), "\n"))
+  tokasta (ynnee (jiannos (-7, 2), "\n"))
+  tokasta (ynnee (jakkaa (vahentee (-9223372036854775807, 1), -1), "\n"))
+  tokasta (ynnee (jiannos (vahentee (-9223372036854775807, 1), -1), "\n"))
+  tokasta (ynnee (sama_se (1, 1), sama_se ("a", "b")))
+  tokasta (ynnee (vahemman (-1, 0), vahemman ("ä", "z")))
+  tokasta (ynnee (ei_oo (0), ei_oo (7)))
+  tokasta (ynnee (seka (2, 3), seka (0, 3)))
+  tokasta (ynnee (tahi (0, 0), tahi (0, -3)))
+  tokasta ("\n")
+  tokasta (1)
+  tokasta (ynnee (2, ynnee ("kolome", 4)))
+  tokasta ("\n")
+eheheh

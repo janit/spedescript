@@ -1,0 +1,27 @@
+#include "spedescriptlib.hpp"
+suattaapi s olla_vuan ("Voe rähmä, sanoi Sörsselssön")
+suottaapi i olla_vuan (-2)
+suottaapi olla
+  tokasta (ynnee (pituus (s), "\n"))
+  tokasta (ynnee (pituus (""), "\n"))
+  aina_vuan (vahemman (i, 32))
+    tokasta (ynnee (ynnee ("[", pala (s, i, 3)), "]"))
+    i olla_vuan (ynnee (i, 5))
+  eheheh
+  tokasta ("\n")
+  tokasta (ynnee (ynnee (pala (s, 4, 0), pala (s, 4, -1)), pala (s, 5, 9223372036854775807)))
+  tokasta ("\n")
+  tokasta (ynnee (ynnee (koodi (s), " "), ynnee (koodi (pala (s, 5, 1)), " ")))
+  tokasta (ynnee (ynnee (koodi (""), " "), koodi ("€uro")))
+  tokasta (ynnee (" ", koodi ("😀")))
+  tokasta ("\n")
+  tokasta (ynnee (ynnee (merkki (228), merkki (8364)), ynnee (merkki (128512), merkki (65))))
+  tokasta (ynnee (ynnee (merkki (-1), merkki (55296)), ynnee (merkki (1114112), "|\n")))
+  tokasta (ynnee (pituus (merkki (0)), "\n"))
+  tokasta (ynnee (ynnee (luvuksi ("42"), " "), ynnee (luvuksi ("  -17\t"), " ")))
+  tokasta (ynnee (ynnee (luvuksi ("kolome"), " "), ynnee (luvuksi (""), " ")))
+  tokasta (ynnee (ynnee (luvuksi ("-"), " "), ynnee (luvuksi ("12 3"), " ")))
+  tokasta (ynnee (ynnee (luvuksi ("9223372036854775807"), " "), ynnee (luvuksi ("9223372036854775808"), " ")))
+  tokasta (ynnee (ynnee (luvuksi ("+5"), " "), luvuksi ("007")))
+  tokasta ("\n\ttab \"lainaus\" \\ kenoviiva\n")
+eheheh

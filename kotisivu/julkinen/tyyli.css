@@ -198,7 +198,7 @@ h1, h2, h3 { margin: 0; line-height: 1.1; }
 
 h1 {
   margin-bottom: 1.25rem;
-  color: var(--vihrea);
+  color: var(--vihrea-tumma);
   font: 400 clamp(2.5rem, 8vw, 4rem)/1 var(--kyltti);
   letter-spacing: 0.02em;
   text-transform: uppercase;

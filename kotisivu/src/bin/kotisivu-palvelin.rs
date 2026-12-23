@@ -318,7 +318,7 @@ mod tests {
         assert!(home.contains("og:image\" content=\"https://spedescript.256.fi/jako.png\""));
         let shell = |page: &str| {
             page[page.find("<link rel=\"icon\"").unwrap()..]
-                .replace("<h1>Vikkelyyskoe</h1>", "<h1>SpedeScript</h1>")
+                .replace("<h1>Speden Spelit Nopeustesti</h1>", "<h1>SpedeScript</h1>")
         };
         assert_eq!(shell(&game), shell(&home));
         for picture in ["/jako.png", "/jako-peli.png"] {

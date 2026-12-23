@@ -44,6 +44,15 @@ fn main_menu_ends_with_nopeustesti() {
 }
 
 #[test]
+fn aivopieru_is_the_first_wide_example_card() {
+    let html = page("/esimerkit").html;
+    let cards = between(&html, "<ul class=\"kortit\">", "</ul>")[0];
+    assert!(cards.starts_with(
+        "<li class=\"laaja\"><a href=\"/#/esimerkit/aivopieru\">"
+    ));
+}
+
+#[test]
 fn every_internal_link_leads_somewhere() {
     for route in routes() {
         for target in between(&page(&route).html, "href=\"/#", "\"") {

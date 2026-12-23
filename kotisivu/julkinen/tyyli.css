@@ -629,6 +629,8 @@ kbd {
 
 .kortit { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.4rem; margin: 0 0 2rem; padding: 0; list-style: none; }
 .kortit li { margin: 0; padding: 0.9rem 1rem; background: var(--valko); border: 3px solid var(--muste); box-shadow: 6px 6px 0 var(--vihrea); }
+.kortit li.laaja { grid-column: span 3; }
+@media (max-width: 52rem) { .kortit li.laaja { grid-column: 1 / -1; } }
 .kortit li:nth-child(4n + 2) { box-shadow: 6px 6px 0 var(--puna); }
 .kortit li:nth-child(4n + 3) { box-shadow: 6px 6px 0 var(--sini); }
 .kortit li:nth-child(4n + 4) { box-shadow: 6px 6px 0 var(--kelta); }

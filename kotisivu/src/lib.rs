@@ -610,9 +610,16 @@ fn game() -> Page {
 
 fn example_list() -> Page {
     let mut cards = String::new();
-    for example in EXAMPLES {
+    let (featured, rest): (Vec<_>, Vec<_>) =
+        EXAMPLES.iter().partition(|example| example.slug == "aivopieru");
+    for example in featured.into_iter().chain(rest) {
+        let class_attr = if example.slug == "aivopieru" {
+            " class=\"laaja\""
+        } else {
+            ""
+        };
         cards.push_str(&format!(
-            "<li><a href=\"/#/esimerkit/{}\">{}</a><span>{}</span></li>",
+            "<li{class_attr}><a href=\"/#/esimerkit/{}\">{}</a><span>{}</span></li>",
             example.slug,
             example.title,
             escape(example.summary)

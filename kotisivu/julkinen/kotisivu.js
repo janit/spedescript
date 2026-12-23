@@ -133,6 +133,24 @@ const piippaa = (taajuus, kesto) => {
   aani.stop(aanet.currentTime + kesto);
 };
 
+const varahda = (kertoja = 1) => {
+  if (navigator.vibrate) {
+    navigator.vibrate(kertoja > 1 ? [30, 60, 30, 60, 120] : 12);
+    return;
+  }
+  for (let kerta = 0; kerta < kertoja; kerta += 1) {
+    const kytkin = document.createElement("input");
+    kytkin.type = "checkbox";
+    kytkin.setAttribute("switch", "");
+    const nimio = document.createElement("label");
+    nimio.hidden = true;
+    nimio.append(kytkin);
+    document.head.append(nimio);
+    nimio.click();
+    nimio.remove();
+  }
+};
+
 function pysaytaPeli() {
   if (peli) {
     clearTimeout(peli.ajastin);
@@ -265,6 +283,7 @@ const peliPaina = (numero) => {
   nappi.classList.add("painettu");
   setTimeout(() => nappi.classList.remove("painettu"), 90);
   const kentat = peliVuoro(numero);
+  varahda(kentat?.ohi === "1" ? 3 : 1);
   if (kentat?.ohi === "1") {
     peliLoppu(kentat);
   }

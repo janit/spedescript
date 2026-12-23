@@ -18,9 +18,19 @@ body::before { border-radius: 0; }
 .peli-kuva .hero-kyltti { font-size: 1em; }
 .peli-kuva .hero-palikat { font-size: 0.56em; margin-left: 0.3em; }
 .peli-kuva .hero-palikat span { transform: none; }
-.peli-kuva .peli { position: absolute; left: 50px; right: 50px; bottom: 30px; margin: 0; padding: 14px 30px 40px; box-shadow: 12px 12px 0 var(--kehys); display: flex; align-items: center; gap: 30px; }
-.peli-kuva .peli-taulu { flex-direction: column; gap: 14px; margin: 0; }
-.peli-kuva .peli-taulu p { min-width: 170px; }
+.peli-kuva {
+  background:
+    radial-gradient(ellipse 26% 16% at 27% 27%, rgb(224 48 30 / 0.35), transparent 72%),
+    radial-gradient(ellipse 9% 9% at 80% 22%, rgb(36 82 214 / 0.5), transparent 72%),
+    radial-gradient(ellipse 34% 26% at 50% 84%, rgb(255 255 255 / 0.95), transparent 72%),
+    linear-gradient(90deg, rgb(138 43 226 / 0.75), transparent 13%, transparent 87%, rgb(138 43 226 / 0.75)),
+    linear-gradient(#f4f4f8 0%, #e6e6ee 52%, #a9bfe0 66%, #b4dcae 78%, #d5d6e0 92%);
+}
+.peli-kuva .peli { position: absolute; left: 40px; right: 40px; bottom: 64px; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; display: flex; align-items: center; gap: 40px; }
+.peli-kuva .peli-napit::before { box-shadow: 0 30px 30px 0 rgb(0 0 0 / 0.35); }
+.peli-kuva .peli-taulu { flex-direction: column; gap: 26px; margin: 0 0 0 16px; }
+.peli-kuva .peli-taulu p { min-width: 170px; text-align: center; border-width: 4px; }
+.peli-kuva .peli-otsake { font-size: 20px; }
 .peli-kuva .peli-taulu output { font-size: 54px; }
 .peli-kuva .peli-lava { flex: 1; max-width: none; margin: 0; perspective: 1100px; }
 .peli-kuva .peli-napit { gap: 40px; padding: 30px 44px; }

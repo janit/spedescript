@@ -1,9 +1,15 @@
+#[cfg(target_arch = "wasm32")]
+mod wasm;
+
+use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
 use std::fmt;
+use std::hash::{BuildHasher, Hasher};
 use std::io::{self, BufRead, Write};
 use std::rc::Rc;
 
 pub const VOE_RAHMA: &str = "Voe rähmä";
+pub const KYMPPITONNI: i64 = 10_000;
 pub const INCLUDE: &str = "#include \"spedescriptlib.hpp\"";
 
 const MAX_NESTING: usize = 200;
@@ -74,6 +80,9 @@ pub enum Statement {
     Tokasta(Expression),
     AntaaOlla,
     VoeRahma,
+    HapyEndko,
+    MenettaaMuistinsa,
+    MuistiPalaileePatkittain,
     OllaVuan {
         variable: usize,
         value: Expression,
@@ -131,6 +140,8 @@ pub enum Function {
     Koodi,
     Merkki,
     Luvuksi,
+    Lottovoittaja,
+    TuplaUuno,
 }
 
 impl Function {
@@ -151,6 +162,8 @@ impl Function {
             "koodi" => Function::Koodi,
             "merkki" => Function::Merkki,
             "luvuksi" => Function::Luvuksi,
+            "lottovoittaja" => Function::Lottovoittaja,
+            "tupla_uuno" => Function::TuplaUuno,
             _ => return None,
         })
     }
@@ -170,7 +183,8 @@ impl Function {
                 [N, N],
             ) => Some(N),
             (Function::SamaSe | Function::Vahemman, [a, b]) if a == b => Some(N),
-            (Function::EiOo, [N]) => Some(N),
+            (Function::EiOo | Function::Lottovoittaja | Function::TuplaUuno, [N]) => Some(N),
+            (Function::TuplaUuno, [T]) => Some(T),
             (Function::Pituus | Function::Koodi | Function::Luvuksi, [T]) => Some(N),
             (Function::Pala, [T, N, N]) => Some(T),
             (Function::Merkki, [N]) => Some(T),
@@ -195,6 +209,10 @@ const KEYWORDS: &[&str] = &[
     "voe_rahma",
     "muistaakseni",
     "kuulemma",
+    "kymppitonni",
+    "hapy_endko",
+    "menettaa_muistinsa",
+    "muisti_palailee_patkittain",
 ];
 
 const CPP_WORDS: &[&str] = &[
@@ -628,6 +646,9 @@ impl Parser {
                 Ok(Statement::AntaaOlla)
             }
             "voe_rahma" => Ok(Statement::VoeRahma),
+            "hapy_endko" => Ok(Statement::HapyEndko),
+            "menettaa_muistinsa" => Ok(Statement::MenettaaMuistinsa),
+            "muisti_palailee_patkittain" => Ok(Statement::MuistiPalaileePatkittain),
             "nimittain" => self.nimittain(depth + 1, line),
             "aina_vuan" => {
                 self.expect(Token::Open)?;
@@ -748,6 +769,9 @@ impl Parser {
                 ))
             }
         };
+        if word == "kymppitonni" {
+            return Ok((Expression::Number(KYMPPITONNI), Type::Suottaapi));
+        }
         if word == "kuulemma" {
             return Ok((Expression::Kuulemma, Type::Suattaapi));
         }
@@ -866,6 +890,7 @@ enum Flow {
 
 enum Stop {
     VoeRahma,
+    HapyEndko,
     StepLimit,
     Io(io::Error),
 }
@@ -882,9 +907,22 @@ pub fn run(
     output: &mut dyn Write,
     max_steps: Option<u64>,
 ) -> Result<i32, RunError> {
+    let seed = RandomState::new().build_hasher().finish();
+    run_seeded(program, input, output, max_steps, seed)
+}
+
+pub fn run_seeded(
+    program: &Program,
+    input: &mut dyn BufRead,
+    output: &mut dyn Write,
+    max_steps: Option<u64>,
+    seed: u64,
+) -> Result<i32, RunError> {
     let mut machine = Machine {
         variables: Vec::with_capacity(program.declarations.len()),
         memory: HashMap::new(),
+        lost_memory: HashMap::new(),
+        lottery: shuffled(seed),
         input,
         output,
         steps_left: max_steps,
@@ -892,7 +930,7 @@ pub fn run(
     let finished = machine.program(program);
     let flushed = machine.output.flush();
     match finished {
-        Ok(()) => flushed.map(|()| 0).map_err(RunError::Io),
+        Ok(()) | Err(Stop::HapyEndko) => flushed.map(|()| 0).map_err(RunError::Io),
         Err(Stop::VoeRahma) => flushed.map(|()| 1).map_err(RunError::Io),
         Err(Stop::StepLimit) => Err(RunError::StepLimit),
         Err(Stop::Io(error)) => Err(RunError::Io(error)),
@@ -914,6 +952,8 @@ pub fn run_source(
 struct Machine<'a> {
     variables: Vec<Value>,
     memory: HashMap<i64, i64>,
+    lost_memory: HashMap<i64, i64>,
+    lottery: u64,
     input: &'a mut dyn BufRead,
     output: &'a mut dyn Write,
     steps_left: Option<u64>,
@@ -971,6 +1011,20 @@ impl Machine<'_> {
             }
             Statement::AntaaOlla => Ok(Flow::Break),
             Statement::VoeRahma => Err(self.voe_rahma()),
+            Statement::HapyEndko => Err(Stop::HapyEndko),
+            Statement::MenettaaMuistinsa => {
+                self.lost_memory = std::mem::take(&mut self.memory);
+                Ok(Flow::Next)
+            }
+            Statement::MuistiPalaileePatkittain => {
+                for (cell, value) in std::mem::take(&mut self.lost_memory) {
+                    let current = self.memory.entry(cell).or_insert(0);
+                    if *current == 0 {
+                        *current = value;
+                    }
+                }
+                Ok(Flow::Next)
+            }
             Statement::OllaVuan { variable, value } => {
                 self.variables[*variable] = self.evaluate(value)?;
                 Ok(Flow::Next)
@@ -1131,6 +1185,20 @@ impl Machine<'_> {
                     .unwrap_or_default();
                 Value::Text(text.into())
             }
+            Function::Lottovoittaja => {
+                let tickets = self.number(&arguments[0])?;
+                if tickets <= 0 {
+                    return Err(self.voe_rahma());
+                }
+                self.lottery ^= self.lottery << 13;
+                self.lottery ^= self.lottery >> 7;
+                self.lottery ^= self.lottery << 17;
+                Value::Number((self.lottery % tickets as u64) as i64)
+            }
+            Function::TuplaUuno => match self.evaluate(&arguments[0])? {
+                Value::Number(n) => Value::Number(n.wrapping_mul(2)),
+                Value::Text(t) => Value::Text(format!("{t}{t}").into()),
+            },
             Function::Luvuksi => {
                 let text = self.text(&arguments[0])?;
                 Value::Number(luvuksi(&text))
@@ -1153,4 +1221,53 @@ fn luvuksi(text: &str) -> i64 {
         Ok(n) => n,
         Err(_) => 0,
     }
+}
+
+pub fn run_json(source: &str, input: &str, max_steps: Option<u64>, seed: u64) -> String {
+    let program = match parse(source) {
+        Ok(program) => program,
+        Err(error) => {
+            return format!(
+                "{{\"ok\":false,\"rivi\":{},\"viesti\":{},\"tulos\":\"\"}}",
+                error.line,
+                json_string(&error.message)
+            )
+        }
+    };
+    let mut output = Vec::new();
+    let mut input = input.as_bytes();
+    let result = run_seeded(&program, &mut input, &mut output, max_steps, seed);
+    let output = json_string(&String::from_utf8_lossy(&output));
+    match result {
+        Ok(code) => format!("{{\"ok\":true,\"tulos\":{output},\"koodi\":{code}}}"),
+        Err(error) => format!(
+            "{{\"ok\":false,\"rivi\":0,\"viesti\":{},\"tulos\":{output}}}",
+            json_string(&error.to_string())
+        ),
+    }
+}
+
+fn json_string(text: &str) -> String {
+    let mut json = String::with_capacity(text.len() + 2);
+    json.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => json.push_str("\\\""),
+            '\\' => json.push_str("\\\\"),
+            '\n' => json.push_str("\\n"),
+            c if u32::from(c) < 0x20 || c == '\u{2028}' || c == '\u{2029}' => {
+                json.push_str(&format!("\\u{:04x}", u32::from(c)))
+            }
+            c => json.push(c),
+        }
+    }
+    json.push('"');
+    json
+}
+
+fn shuffled(seed: u64) -> u64 {
+    let mut mixed = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    (mixed ^ (mixed >> 31)).max(1)
 }

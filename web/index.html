@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpedeScript selaimessa</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --tausta: #f6f1e4;
+    --pinta: #fffdf7;
+    --teksti: #231f18;
+    --himmea: #6b6252;
+    --reuna: #d5cbb4;
+    --korostus: #a2401b;
+    --rahma: #a3172b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --tausta: #1b1915;
+      --pinta: #24211b;
+      --teksti: #efe8d8;
+      --himmea: #a59b86;
+      --reuna: #423c30;
+      --korostus: #f0a070;
+      --rahma: #ff8f9c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 1.5rem;
+    background: var(--tausta);
+    color: var(--teksti);
+    font: 1rem/1.5 system-ui, sans-serif;
+  }
+  main { max-width: 72rem; margin: 0 auto; }
+  h1 { margin: 0; font-size: 1.6rem; }
+  .ingressi { margin: 0.25rem 0 1.25rem; color: var(--himmea); }
+  .rivi { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+  .palstat { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; }
+  @media (max-width: 48rem) { .palstat { grid-template-columns: minmax(0, 1fr); } }
+  label { display: block; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 600; color: var(--himmea); }
+  textarea, pre, select, button { font: inherit; color: inherit; }
+  textarea, pre {
+    width: 100%;
+    margin: 0;
+    padding: 0.75rem;
+    background: var(--pinta);
+    border: 1px solid var(--reuna);
+    border-radius: 0.4rem;
+    font: 0.9rem/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    tab-size: 2;
+  }
+  textarea { resize: vertical; white-space: pre; overflow: auto; }
+  #ohjelma { height: 32rem; }
+  #syote { height: 5rem; }
+  #tulos { min-height: 14rem; max-height: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  select, button {
+    padding: 0.45rem 0.8rem;
+    background: var(--pinta);
+    border: 1px solid var(--reuna);
+    border-radius: 0.4rem;
+  }
+  button { background: var(--korostus); border-color: var(--korostus); color: var(--pinta); font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--korostus); outline-offset: 2px; }
+  .lohko { margin-bottom: 1rem; }
+  #tila { margin: 0.5rem 0 0; min-height: 1.5rem; color: var(--himmea); }
+  #tila.rahma { color: var(--rahma); font-weight: 600; }
+  kbd { font: 0.8rem ui-monospace, monospace; color: var(--himmea); }
+  a { color: var(--korostus); }
+</style>
+</head>
+<body>
+<main>
+  <h1>SpedeScript selaimessa</h1>
+  <p class="ingressi">Täällä ei ole kääntäjää, joten vastuu on tulkilla. <a href="../KIELI.md">Kielen kuvaus</a></p>
+
+  <div class="rivi">
+    <label for="esimerkki" style="margin:0">Esimerkki</label>
+    <select id="esimerkki">
+      <option value="../test.cpp">test.cpp</option>
+      <option value="../esimerkit/uunoturhapuro.cpp">uunoturhapuro.cpp</option>
+      <option value="../esimerkit/alkuluvut.cpp">alkuluvut.cpp</option>
+      <option value="../esimerkit/fibonacci.cpp">fibonacci.cpp</option>
+      <option value="../esimerkit/kuulemma.cpp">kuulemma.cpp</option>
+      <option value="../esimerkit/muisti.cpp">muisti.cpp</option>
+      <option value="../esimerkit/kymppitonni.cpp">kymppitonni.cpp</option>
+      <option value="../esimerkit/lotto.cpp">lotto.cpp</option>
+      <option value="../esimerkit/aivopieru.cpp">aivopieru.cpp</option>
+    </select>
+    <button id="aja" disabled>Aja</button>
+    <kbd>Ctrl+Enter</kbd>
+  </div>
+
+  <div class="palstat">
+    <div class="lohko">
+      <label for="ohjelma">Ohjelma</label>
+      <textarea id="ohjelma" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    </div>
+    <div>
+      <div class="lohko">
+        <label for="syote">Syöte, jonka ohjelma kuulemma kuulee</label>
+        <textarea id="syote" spellcheck="false">Härski Hartikainen</textarea>
+      </div>
+      <div class="lohko">
+        <label for="tulos">Tulos</label>
+        <pre id="tulos" aria-live="polite"></pre>
+        <p id="tila" role="status">Ladataan tulkkia…</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+  import { lataaSpede } from "./spedescript.js";
+
+  const $ = (id) => document.getElementById(id);
+  const ohjelma = $("ohjelma");
+  const tila = $("tila");
+
+  const kerro = (teksti, rahma = false) => {
+    tila.textContent = teksti;
+    tila.classList.toggle("rahma", rahma);
+  };
+
+  const haeEsimerkki = async () => {
+    try {
+      const vastaus = await fetch($("esimerkki").value);
+      if (!vastaus.ok) {
+        throw new Error(vastaus.status);
+      }
+      ohjelma.value = await vastaus.text();
+    } catch {
+      kerro("Esimerkkiä ei saatu haettua. Kirjota oma.", true);
+    }
+  };
+
+  $("esimerkki").addEventListener("change", haeEsimerkki);
+  await haeEsimerkki();
+
+  let spede;
+  try {
+    spede = await lataaSpede();
+  } catch (virhe) {
+    kerro(`Voe rähmä: tulkki ei lähtenyt käyntiin (${virhe.message}). Sivu pitää avata palvelimen kautta.`, true);
+    throw virhe;
+  }
+
+  const aja = () => {
+    const alku = performance.now();
+    const vastaus = spede.aja(ohjelma.value, { syote: $("syote").value });
+    const kesto = (performance.now() - alku).toFixed(0);
+    $("tulos").textContent = vastaus.tulos;
+    if (vastaus.ok) {
+      kerro(`Loppui koodilla ${vastaus.koodi}, ${kesto} ms.`, vastaus.koodi !== 0);
+    } else if (vastaus.rivi > 0) {
+      kerro(`Rivi ${vastaus.rivi}: ${vastaus.viesti}`, true);
+    } else {
+      kerro(`Voe rähmä: ${vastaus.viesti}`, true);
+    }
+  };
+
+  $("aja").addEventListener("click", aja);
+  $("aja").disabled = false;
+  kerro("Tulkki on valmiina.");
+
+  document.addEventListener("keydown", (tapahtuma) => {
+    if (tapahtuma.key === "Enter" && (tapahtuma.ctrlKey || tapahtuma.metaKey)) {
+      tapahtuma.preventDefault();
+      aja();
+    }
+  });
+
+  ohjelma.addEventListener("keydown", (tapahtuma) => {
+    if (tapahtuma.key === "Tab" && !tapahtuma.shiftKey && !tapahtuma.ctrlKey && !tapahtuma.metaKey) {
+      tapahtuma.preventDefault();
+      ohjelma.setRangeText("  ", ohjelma.selectionStart, ohjelma.selectionEnd, "end");
+    }
+  });
+
+  aja();
+</script>
+</body>
+</html>

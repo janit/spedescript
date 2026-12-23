@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <iostream>
+#include <random>
 #include <string>
 #include <unordered_map>
 
@@ -32,9 +33,36 @@ inline void helvata_(const teksti& x) { std::cout << x.s << '\n'; }
 
 inline bool tosi(luku x) { return x != 0; }
 
-inline luku& muistaakseni(luku i) {
-    static std::unordered_map<luku, luku> muisti;
-    return muisti[i];
+typedef std::unordered_map<luku, luku> muisti_t;
+
+inline muisti_t& muisti() {
+    static muisti_t m;
+    return m;
+}
+
+inline muisti_t& kadonnut_muisti() {
+    static muisti_t m;
+    return m;
+}
+
+inline luku& muistaakseni(luku i) { return muisti()[i]; }
+
+inline void menettaa_muistinsa_() {
+    kadonnut_muisti() = muisti();
+    muisti().clear();
+}
+
+inline void muisti_palailee_patkittain_() {
+    for (const auto& patka : kadonnut_muisti()) {
+        luku& nykyinen = muisti()[patka.first];
+        if (nykyinen == 0) nykyinen = patka.second;
+    }
+    kadonnut_muisti().clear();
+}
+
+[[noreturn]] inline void hapy_endko_() {
+    std::cout.flush();
+    std::exit(0);
 }
 
 inline teksti kuulemma() {
@@ -62,6 +90,15 @@ inline luku jiannos(luku a, luku b) {
     if (b == -1) return 0;
     return a % b;
 }
+
+inline luku lottovoittaja(luku arpoja) {
+    static std::mt19937_64 kone{std::random_device{}()};
+    if (arpoja <= 0) voe_rahma_();
+    return (luku)(kone() % (etumerkiton)arpoja);
+}
+
+inline luku tupla_uuno(luku a) { return kertoo(a, 2); }
+inline teksti tupla_uuno(const teksti& a) { return a.s + a.s; }
 
 inline luku sama_se(luku a, luku b) { return a == b; }
 inline luku sama_se(const teksti& a, const teksti& b) { return a.s == b.s; }
@@ -162,9 +199,15 @@ inline luku luvuksi(const teksti& t) {
 #define tokasta(x) spede::tokasta_(x);
 #define antaa_olla break;
 #define voe_rahma spede::voe_rahma_();
+#define hapy_endko spede::hapy_endko_();
+#define menettaa_muistinsa spede::menettaa_muistinsa_();
+#define muisti_palailee_patkittain spede::muisti_palailee_patkittain_();
 
 #define muistaakseni(i) spede::muistaakseni(i)
 #define kuulemma spede::kuulemma()
+#define kymppitonni spede::luku(10000)
+#define lottovoittaja spede::lottovoittaja
+#define tupla_uuno spede::tupla_uuno
 #define ynnee spede::ynnee
 #define vahentee spede::vahentee
 #define kertoo spede::kertoo

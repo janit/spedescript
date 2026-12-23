@@ -41,7 +41,18 @@ fn numbers_the_compiler_would_read_differently_are_refused() {
 #[test]
 fn names_the_compiler_owns_are_refused() {
     for name in [
-        "int", "main", "break", "std", "olla", "ynnee", "kuulemma", "_a", "a__b",
+        "int",
+        "main",
+        "break",
+        "std",
+        "olla",
+        "ynnee",
+        "kuulemma",
+        "_a",
+        "a__b",
+        "kymppitonni",
+        "tupla_uuno",
+        "hapy_endko",
     ] {
         error_of(&format!("suottaapi {name} olla_vuan (1)\n"));
     }
@@ -131,5 +142,28 @@ fn hearsay_at_the_end_of_input_is_empty() {
     assert_eq!(
         run_source(&source, "yks", None).unwrap().unwrap().0,
         "yks||"
+    );
+}
+
+#[test]
+fn the_same_seed_draws_the_same_lottery_numbers() {
+    let source = format!(
+        "{INCLUDE}suottaapi olla\n  tokasta (lottovoittaja (kymppitonni))\n  tokasta (lottovoittaja (kymppitonni))\neheheh\n"
+    );
+    let program = parse(&source).unwrap();
+    let draw = |seed: u64| {
+        let mut output = Vec::new();
+        spedescript::run_seeded(&program, &mut "".as_bytes(), &mut output, None, seed).unwrap();
+        output
+    };
+    assert_eq!(draw(1976), draw(1976));
+    assert_ne!(draw(1976), draw(1977));
+}
+
+#[test]
+fn a_happy_end_stops_everything_with_zero() {
+    assert_eq!(
+        output_of("suottaapi olla\n  tokasta (\"loppu\")\n  hapy_endko\n  voe_rahma\neheheh\n"),
+        ("loppu".to_string(), 0)
     );
 }

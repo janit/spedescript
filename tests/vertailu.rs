@@ -14,6 +14,18 @@ const PROGRAMS: &[(&str, &str, i32)] = &[
         "esimerkit/uunoturhapuro.tulos",
         0,
     ),
+    ("esimerkit/muisti.cpp", "esimerkit/muisti.tulos", 0),
+    (
+        "esimerkit/kymppitonni.cpp",
+        "esimerkit/kymppitonni.tulos",
+        0,
+    ),
+    ("tests/reunat/spede.cpp", "tests/reunat/spede.tulos", 0),
+    (
+        "tests/reunat/eivoittoa.cpp",
+        "tests/reunat/eivoittoa.tulos",
+        1,
+    ),
     (
         "tests/reunat/jiannosnollalla.cpp",
         "tests/reunat/jiannosnollalla.tulos",

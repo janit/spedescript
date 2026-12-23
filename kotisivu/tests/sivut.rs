@@ -32,6 +32,18 @@ fn every_route_renders_a_page() {
 }
 
 #[test]
+fn main_menu_ends_with_nopeustesti() {
+    let html = page("/").html;
+    let menu = between(&html, "<nav aria-label=\"Päävalikko\">", "</nav>")[0];
+    assert!(menu.contains(">Nopeustesti</a>"));
+    assert!(!menu.contains(">Peli</a>"));
+    assert!(menu.trim_end().ends_with(">Nopeustesti</a>"));
+    assert!(
+        menu.find(">GitHub</a>").unwrap() < menu.find(">Nopeustesti</a>").unwrap()
+    );
+}
+
+#[test]
 fn every_internal_link_leads_somewhere() {
     for route in routes() {
         for target in between(&page(&route).html, "href=\"/#", "\"") {

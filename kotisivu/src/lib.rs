@@ -101,10 +101,11 @@ const NAVIGATION: &[(&str, &str)] = &[
     ("/", "Etusivu"),
     ("/aloita", "Aloita"),
     ("/kokeile", "Kokeile"),
-    ("/nopeustesti", "Peli"),
     ("/esimerkit", "Esimerkit"),
     ("/kieli", "Kieli"),
     ("/muutokset", "Muutokset"),
+    (GITHUB, "GitHub"),
+    (GAME, "Nopeustesti"),
 ];
 
 const STATEMENT_WORDS: &[&str] = &[
@@ -436,8 +437,10 @@ fn shell(route: &str, sidebar: Option<String>, content: &str) -> String {
         let current = target.trim_start_matches('/') == top;
         let address = if *target == GAME {
             format!("{GAME}/")
-        } else {
+        } else if target.starts_with('/') {
             format!("/#{target}")
+        } else {
+            (*target).to_string()
         };
         navigation.push_str(&format!(
             "<a href=\"{address}\"{}>{label}</a>",
@@ -458,7 +461,7 @@ fn shell(route: &str, sidebar: Option<String>, content: &str) -> String {
     format!(
         "<header class=\"yla\"><div class=\"yla-sisus\">\
          <a class=\"logo\" href=\"/#/\" aria-label=\"SpedeScript, etusivu\"><span class=\"logo-spede\">Spede</span><span class=\"logo-script\">Script</span></a>\
-         <nav aria-label=\"Päävalikko\">{navigation}<a href=\"{GITHUB}\">GitHub</a></nav>\
+         <nav aria-label=\"Päävalikko\">{navigation}</nav>\
          </div></header>\
          <div class=\"{layout}\">{sidebar}<main id=\"sisalto\" tabindex=\"-1\">{content}</main></div>\
          <footer class=\"ala\"><p>Tämä sivu on yksi WebAssembly-tiedosto. Sisältö, reititys ja tulkki ovat samassa paketissa, \
@@ -788,6 +791,7 @@ pub fn page(route: &str) -> Page {
 pub fn routes() -> Vec<String> {
     let mut all: Vec<String> = NAVIGATION
         .iter()
+        .filter(|(route, _)| route.starts_with('/'))
         .map(|(route, _)| route.to_string())
         .collect();
     for example in EXAMPLES {

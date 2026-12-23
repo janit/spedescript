@@ -49,7 +49,7 @@ fn no_link_points_at_a_file_that_only_exists_in_the_repository() {
         for target in between(&page(&route).html, "href=\"", "\"") {
             assert!(
                 target.starts_with("/#/")
-                    || target == "/vikkelyyskoe/"
+                    || target == "/nopeustesti/"
                     || target.starts_with("http"),
                 "{route}: {target}"
             );
@@ -131,7 +131,7 @@ fn turn(event: &str, state: &[(String, String)]) -> Vec<(String, String)> {
         value("viive"),
         value("edellinen")
     );
-    let page = page("/vikkelyyskoe").html;
+    let page = page("/nopeustesti").html;
     let source = unescape(between(&page, "autocapitalize=\"off\">", "</textarea>")[0]);
     let (output, code) = spedescript::run_source(&source, &input, Some(100_000))
         .unwrap()

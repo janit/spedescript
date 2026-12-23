@@ -38,7 +38,7 @@ const reitti = () => {
   if (risu.startsWith("/")) {
     return risu;
   }
-  return location.pathname.startsWith("/vikkelyyskoe") ? "/vikkelyyskoe" : "/";
+  return location.pathname.startsWith("/nopeustesti") ? "/nopeustesti" : "/";
 };
 
 let ekaSivu = true;

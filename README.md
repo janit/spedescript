@@ -9,7 +9,7 @@ Toistaiseksi aika raakile koska ei ole a) osaamista b) aikaa c) kiinnostusta vie
 
 Kielen ydinajatus on että se on helppo oppia, koska niin paljon hoituu samoilla keywordeilla - ei tarvitse käyttää aikaa niiden muisteluun. SpedeScript sopii erinomaisesti savolaisen koulukunnan mukaisen arkkitehtuurin omaavien kvanttitietokoneiden ohjelmointiin. Esimerkiksi tekoäly- ja lohkoketjutoteutuksiin se on omiaan ja on aito vaihtoehto [Microsoftin Q# -kielelle](https://learn.microsoft.com/en-us/azure/quantum/qsharp-overview).
 
-Kielellä on kotisivu, [spedescript.256.fi](https://spedescript.256.fi/). Siellä ohjelmia voi ajaa selaimessa, ja siellä on myös reaktiopeli [Vikkelyyskoe](https://spedescript.256.fi/vikkelyyskoe/), jonka säännöt on kirjoitettu SpedeScriptillä.
+Kielellä on kotisivu, [spedescript.256.fi](https://spedescript.256.fi/). Siellä ohjelmia voi ajaa selaimessa, ja siellä on myös reaktiopeli [Vikkelyyskoe](https://spedescript.256.fi/nopeustesti/), jonka säännöt on kirjoitettu SpedeScriptillä.
 
 Versiosta 2.0 alkaen SpedeScript on Turing-täydellinen. Tätä ei kukaan pyytänyt, mutta suattaapi olla että joku tarvihtee.
 

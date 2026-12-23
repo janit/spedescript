@@ -5,7 +5,7 @@ use pulldown_cmark::{html, CodeBlockKind, CowStr, Event, Options, Parser, Tag, T
 use spedescript::json_string;
 
 const GITHUB: &str = "https://github.com/janit/spedescript";
-const GAME: &str = "/vikkelyyskoe";
+const GAME: &str = "/nopeustesti";
 const INCLUDE: &str = "#include \"spedescriptlib.hpp\"";
 const DEFAULT_INPUT: &str = "Härski Hartikainen";
 
@@ -101,7 +101,7 @@ const NAVIGATION: &[(&str, &str)] = &[
     ("/", "Etusivu"),
     ("/aloita", "Aloita"),
     ("/kokeile", "Kokeile"),
-    ("/vikkelyyskoe", "Peli"),
+    ("/nopeustesti", "Peli"),
     ("/esimerkit", "Esimerkit"),
     ("/kieli", "Kieli"),
     ("/muutokset", "Muutokset"),
@@ -771,7 +771,7 @@ pub fn page(route: &str) -> Page {
             &markdown(ALOITA),
         )),
         ["kokeile"] => Some(playground()),
-        ["vikkelyyskoe"] => Some(game()),
+        ["nopeustesti"] => Some(game()),
         ["esimerkit"] => Some(example_list()),
         ["esimerkit", name] => EXAMPLES
             .iter()

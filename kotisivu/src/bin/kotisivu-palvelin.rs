@@ -28,7 +28,7 @@ const FILES: &[File] = &[
         body: include_bytes!("../../julkinen/index.html"),
     },
     File {
-        path: "/vikkelyyskoe/",
+        path: "/nopeustesti/",
         kind: "text/html; charset=utf-8",
         body: include_bytes!("../../julkinen/vikkelyyskoe.html"),
     },
@@ -165,12 +165,12 @@ fn respond(request: &[u8]) -> Vec<u8> {
         .split_once('?')
         .is_some_and(|(_, query)| query == format!("v={}", version()));
     let path = if path == "/index.html" { "/" } else { path };
-    if path == "/vikkelyyskoe" {
+    if matches!(path, "/nopeustesti" | "/vikkelyyskoe" | "/vikkelyyskoe/") {
         return plain(
             "301 Moved Permanently",
             "text/plain; charset=utf-8",
-            "Location: /vikkelyyskoe/\r\n",
-            b"/vikkelyyskoe/\n",
+            "Location: /nopeustesti/\r\n",
+            b"/nopeustesti/\n",
             !head,
         );
     }
@@ -298,8 +298,11 @@ mod tests {
         );
         assert!(wasm.windows(4).any(|window| window == b"\0asm"));
         assert!(answer("GET /terve HTTP/1.0\r\n\r\n").ends_with("\r\n\r\neheheh\n"));
-        let game = answer("GET /vikkelyyskoe/ HTTP/1.1\r\n\r\n");
+        let game = answer("GET /nopeustesti/ HTTP/1.1\r\n\r\n");
         assert!(game.starts_with("HTTP/1.1 200 OK\r\n"));
+        let old_game = answer("GET /vikkelyyskoe/ HTTP/1.1\r\n\r\n");
+        assert!(old_game.starts_with("HTTP/1.1 301"));
+        assert!(old_game.contains("Location: /nopeustesti/\r\n"));
         let script = format!("/kotisivu.js?v={}", version());
         assert_eq!(version().len(), 12);
         assert!(game.contains(&format!("src=\"{script}\"")));
@@ -323,9 +326,12 @@ mod tests {
             assert!(reply.starts_with(b"HTTP/1.1 200 OK\r\n"));
             assert!(reply.windows(8).any(|part| part == b"\x89PNG\r\n\x1a\n"));
         }
-        let moved = answer("GET /vikkelyyskoe HTTP/1.1\r\n\r\n");
+        let moved = answer("GET /nopeustesti HTTP/1.1\r\n\r\n");
         assert!(moved.starts_with("HTTP/1.1 301"));
-        assert!(moved.contains("Location: /vikkelyyskoe/\r\n"));
+        assert!(moved.contains("Location: /nopeustesti/\r\n"));
+        let old_moved = answer("GET /vikkelyyskoe HTTP/1.1\r\n\r\n");
+        assert!(old_moved.starts_with("HTTP/1.1 301"));
+        assert!(old_moved.contains("Location: /nopeustesti/\r\n"));
     }
 
     #[test]

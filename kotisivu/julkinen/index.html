@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpedeScript</title>
+<meta name="description" content="SpedeScript on savoa puhuva, Turing-täydellinen ohjelmointikieli, jossa koodin oikeellisuus on kääntäjän vastuulla. Kokeile selaimessa.">
+<meta property="og:title" content="SpedeScript">
+<meta property="og:description" content="Ensimmäinen ohjelmointikieli, jossa koodin oikeellisuus ei ole ohjelmoijan vaan kääntäjän vastuulla.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spedescript.256.fi/">
+<meta property="og:site_name" content="SpedeScript">
+<meta property="og:locale" content="fi_FI">
+<meta property="og:image" content="https://spedescript.256.fi/jako.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SpedeScript, ohjelmointikieli Savosta. Punainen Spede-kyltti ja vihreät Script-palikkakirjaimet violeteissa kehyksissä.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/tyyli.css">
+<link rel="preload" href="/kotisivu.wasm" as="fetch" type="application/wasm" crossorigin>
+</head>
+<body>
+<div id="sivu">
+  <main class="odotus">
+    <h1>SpedeScript</h1>
+    <p id="odotus-tila">Ladataan. Suattaapi kestee hetken.</p>
+    <noscript><p>Tämä sivu on yksi WebAssembly-tiedosto, joten se tarvitsee JavaScriptin käynnistyäkseen. Lähdekoodi ja ohjeet ovat osoitteessa <a href="https://github.com/janit/spedescript">github.com/janit/spedescript</a>.</p></noscript>
+  </main>
+</div>
+<script type="module" src="/kotisivu.js"></script>
+</body>
+</html>

@@ -12,6 +12,7 @@ const OHJELMAT = [
   ["esimerkit/kuulemma.cpp", "esimerkit/kuulemma.tulos", 0],
   ["esimerkit/uunoturhapuro.cpp", "esimerkit/uunoturhapuro.tulos", 0],
   ["esimerkit/muisti.cpp", "esimerkit/muisti.tulos", 0],
+  ["esimerkit/vikkelyyskoe.cpp", "esimerkit/vikkelyyskoe.tulos", 0],
   ["esimerkit/kymppitonni.cpp", "esimerkit/kymppitonni.tulos", 0],
   ["tests/reunat/spede.cpp", "tests/reunat/spede.tulos", 0],
   ["tests/reunat/eivoittoa.cpp", "tests/reunat/eivoittoa.tulos", 1],

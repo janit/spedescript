@@ -6,6 +6,9 @@ description = "SpedeScript-tulkki. Vastuu siirtyy edelleen kääntäjälle."
 license-file = "LICENSE"
 repository = "https://github.com/janit/spedescript"
 
+[workspace]
+members = ["kotisivu"]
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 

@@ -9,6 +9,8 @@ Toistaiseksi aika raakile koska ei ole a) osaamista b) aikaa c) kiinnostusta vie
 
 Kielen ydinajatus on että se on helppo oppia, koska niin paljon hoituu samoilla keywordeilla - ei tarvitse käyttää aikaa niiden muisteluun. SpedeScript sopii erinomaisesti savolaisen koulukunnan mukaisen arkkitehtuurin omaavien kvanttitietokoneiden ohjelmointiin. Esimerkiksi tekoäly- ja lohkoketjutoteutuksiin se on omiaan ja on aito vaihtoehto [Microsoftin Q# -kielelle](https://learn.microsoft.com/en-us/azure/quantum/qsharp-overview).
 
+Kielellä on kotisivu, [spedescript.256.fi](https://spedescript.256.fi/). Siellä ohjelmia voi ajaa selaimessa, ja siellä on myös reaktiopeli [Vikkelyyskoe](https://spedescript.256.fi/vikkelyyskoe/), jonka säännöt on kirjoitettu SpedeScriptillä.
+
 Versiosta 2.0 alkaen SpedeScript on Turing-täydellinen. Tätä ei kukaan pyytänyt, mutta suattaapi olla että joku tarvihtee.
 
 ## SpedeScript Esimerkki
@@ -192,6 +194,7 @@ Todistus on [esimerkit/aivopieru.cpp](esimerkit/aivopieru.cpp): Brainfuck-tulkki
 | [spedescriptlib.hpp](spedescriptlib.hpp) | Kieli C++:n päällä. Tämän kanssa jokainen SpedeScript-ohjelma on C++-ohjelma. |
 | [src/](src/) | Tulkki Rustilla: `lib.rs` on kirjasto, `main.rs` komento `spede`, `wasm.rs` selaimen liitäntä. |
 | [web/](web/) | Selainversio: `spedescript.wasm`, `spedescript.js` ja kokeilusivu `index.html`. |
+| [kotisivu/](kotisivu/) | Kotisivu [spedescript.256.fi](https://spedescript.256.fi/): sivut ja tulkki yhtenä WebAssembly-tiedostona, oma pieni palvelin ja `microvm/`, jolla sivu viedään Firecracker-mikrovirtuaalikoneeseen. |
 | [esimerkit/](esimerkit/) | Esimerkkiohjelmat. `.tulos` on odotettu tuloste ja `.syote` ohjelmalle annettava syöte. |
 | [tests/](tests/) | Testit. `vertailu.rs` vertaa tulkkia ja kääntäjää, `virheet.rs` tarkistaa virheilmoitukset, `reunat/` on reunatapauksia. |
 | [KIELI.md](KIELI.md) | Kielen täydellinen kuvaus. |

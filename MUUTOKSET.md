@@ -2,6 +2,14 @@
 
 Versiot on merkitty gitiin tageilla `v1.0` ja `v2.0`.
 
+## 2.0:n jälkeen
+
+Kieli ei ole muuttunut. Näitä ei ole vielä merkitty versioksi.
+
+- **Kotisivu** [spedescript.256.fi](https://spedescript.256.fi/) kansiossa `kotisivu/`. Sivut, kielen kuvaus ja tulkki ovat yksi WebAssembly-tiedosto, ja jokaisen kokonaisen esimerkin voi ajaa ja muuttaa selaimessa. Sivua tarjoilee oma riippuvuudeton palvelin Firecracker-mikrovirtuaalikoneessa.
+- **Vikkelyyskoe**, reaktiopeli osoitteessa [spedescript.256.fi/vikkelyyskoe/](https://spedescript.256.fi/vikkelyyskoe/). Säännöt ovat SpedeScript-ohjelma [esimerkit/vikkelyyskoe.cpp](esimerkit/vikkelyyskoe.cpp), joka ajetaan kerran jokaista valoa ja napinpainallusta kohti. Selain pitää aikaa ja sytyttää lamput.
+- Kirjaston `json_string` on nyt julkinen, koska kotisivu tarvitsee sitä.
+
 ## 2.0 (23.12.2026)
 
 SpedeScript on nyt Turing-täydellinen, sillä on kaksi toteutusta ja se toimii selaimessa. Kaikki 1.0:n ohjelmat toimivat sellaisinaan.

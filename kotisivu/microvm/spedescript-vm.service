@@ -1,0 +1,43 @@
+[Unit]
+Description=spedescript - SpedeScript site in a Firecracker microVM
+Documentation=https://github.com/janit/spedescript
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=spedevm
+Group=spedevm
+SupplementaryGroups=kvm
+ExecStartPre=+/usr/local/lib/spedescript-vm/net-up
+ExecStart=/opt/spedescript-vm/firecracker --no-api --config-file /etc/spedescript-vm/config.json --level Warning
+ExecStopPost=+/usr/local/lib/spedescript-vm/net-down
+Restart=always
+RestartSec=3
+RestartPreventExitStatus=2
+MemoryMax=160M
+TasksMax=64
+LimitNOFILE=1024
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/kvm rw
+DeviceAllow=/dev/net/tun rw
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

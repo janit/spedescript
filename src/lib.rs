@@ -1247,7 +1247,7 @@ pub fn run_json(source: &str, input: &str, max_steps: Option<u64>, seed: u64) ->
     }
 }
 
-fn json_string(text: &str) -> String {
+pub fn json_string(text: &str) -> String {
     let mut json = String::with_capacity(text.len() + 2);
     json.push('"');
     for c in text.chars() {

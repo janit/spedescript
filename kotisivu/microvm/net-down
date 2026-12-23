@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -uo pipefail
+gone() {
+  local table="$1"; shift
+  while iptables -t "$table" -C "$@" 2>/dev/null; do iptables -t "$table" -D "$@"; done
+}
+gone filter FORWARD -i spedevm0 -m conntrack ! --ctstate ESTABLISHED,RELATED -j DROP
+gone filter INPUT -i spedevm0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+gone filter INPUT -i spedevm0 -j DROP
+ip link del spedevm0 2>/dev/null || true

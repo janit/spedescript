@@ -1,0 +1,28 @@
+html, body { width: 1200px; height: 630px; min-height: 0; overflow: hidden; }
+body { --raami: 26px; }
+body::before { border-radius: 0; }
+.kuva { position: absolute; inset: 26px; padding: 44px 62px; overflow: hidden; }
+.kuva .hero-yla { margin-bottom: 30px; font-size: 30px; padding: 8px 20px 6px; }
+.kuva .hero-otsikko { margin: 0 0 44px 6px; font: 400 186px/1 var(--kyltti); text-transform: uppercase; flex-wrap: nowrap; }
+.kuva .hero-lupaus { max-width: 800px; margin: 0; font-size: 37px; line-height: 1.28; }
+.kuva .hero-merkki { top: 44px; right: 58px; width: 150px; height: 150px; border-width: 6px; box-shadow: 8px 8px 0 var(--muste); font-size: 56px; }
+.osoite { position: absolute; right: 44px; bottom: 34px; padding: 8px 18px 5px; background: var(--kelta); border: 4px solid var(--muste); box-shadow: 6px 6px 0 var(--muste); font: 400 30px/1.2 var(--kyltti); letter-spacing: 0.05em; text-transform: uppercase; transform: rotate(-2deg); }
+.muodot { position: absolute; right: 60px; bottom: 112px; width: 210px; height: 170px; }
+.muodot i { position: absolute; display: block; }
+.muodot .kolmio { left: 0; bottom: 0; width: 0; height: 0; border-left: 68px solid transparent; border-right: 68px solid transparent; border-bottom: 120px solid var(--puna); filter: drop-shadow(8px 8px 0 var(--puna-tumma)); transform: rotate(-10deg); }
+.muodot .pallo { right: 0; top: 0; width: 96px; height: 96px; background: var(--sini); border-radius: 50%; box-shadow: 8px 8px 0 var(--sini-tumma); }
+
+.peli-kuva { padding: 24px 50px; }
+.peli-kuva .hero-yla { margin-bottom: 14px; font-size: 26px; }
+.peli-kuva .hero-otsikko { margin: 0 0 0 4px; font-size: 88px; transform: rotate(-2.5deg); }
+.peli-kuva .hero-kyltti { font-size: 1em; }
+.peli-kuva .hero-palikat { font-size: 0.56em; margin-left: 0.3em; }
+.peli-kuva .hero-palikat span { transform: none; }
+.peli-kuva .peli { position: absolute; left: 50px; right: 50px; bottom: 30px; margin: 0; padding: 14px 30px 40px; box-shadow: 12px 12px 0 var(--kehys); display: flex; align-items: center; gap: 30px; }
+.peli-kuva .peli-taulu { flex-direction: column; gap: 14px; margin: 0; }
+.peli-kuva .peli-taulu p { min-width: 170px; }
+.peli-kuva .peli-taulu output { font-size: 54px; }
+.peli-kuva .peli-lava { flex: 1; max-width: none; margin: 0; perspective: 1100px; }
+.peli-kuva .peli-napit { gap: 40px; padding: 30px 44px; }
+.peli-kuva .peli-nappi { --askel: 9px; }
+.peli-kuva .osoite { right: 30px; bottom: 16px; font-size: 26px; z-index: 5; }

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+rule() {
+  local table="$1"; shift
+  iptables -t "$table" -C "$@" 2>/dev/null || iptables -t "$table" -I "$@"
+}
+ip link show spedevm0 >/dev/null 2>&1 || ip tuntap add dev spedevm0 mode tap user spedevm
+ip addr replace 172.30.98.1/30 dev spedevm0
+ip link set spedevm0 up
+rule filter INPUT -i spedevm0 -j DROP
+rule filter INPUT -i spedevm0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+rule filter FORWARD -i spedevm0 -m conntrack ! --ctstate ESTABLISHED,RELATED -j DROP

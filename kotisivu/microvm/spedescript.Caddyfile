@@ -1,0 +1,4 @@
+spedescript.256.fi {
+	encode zstd gzip
+	reverse_proxy 172.30.98.2:8098
+}

@@ -1,0 +1,13 @@
+[package]
+name = "kotisivu"
+version = "2.0.0"
+edition = "2021"
+description = "SpedeScriptin kotisivu yhtenä WebAssembly-tiedostona."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+spedescript = { path = ".." }
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
